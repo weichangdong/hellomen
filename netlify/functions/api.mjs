@@ -1,8 +1,14 @@
-import { readFileSync } from 'node:fs'
-import { join, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'data')
+// Netlify 会把函数打包成 CommonJS，不能依赖 import.meta.url 定位数据文件。
+// 优先使用部署包中的路径，同时保留本地运行时的兼容路径。
+const DATA_DIR_CANDIDATES = [
+  join(process.cwd(), 'netlify', 'data'),
+  join(process.cwd(), 'data'),
+  join('/var', 'task', 'netlify', 'data')
+]
+const DATA_DIR = DATA_DIR_CANDIDATES.find(path => existsSync(path)) || DATA_DIR_CANDIDATES[0]
 const LIBRARIES = ['chuzhong', 'gaozhong', 'cet4', 'cet6', 'kaoyan', 'toefl', 'sat']
 const cache = new Map()
 
