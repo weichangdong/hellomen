@@ -24,8 +24,9 @@ function json(statusCode, body) {
 }
 
 export async function handler(event) {
-  const url = new URL(event.rawUrl || event.rawQuery || '/', 'https://netlify.local')
-  const path = (event.path || new URL(event.rawUrl || '/', 'https://netlify.local').pathname).split('?')[0]
+  const rawUrl = event.rawUrl || `https://netlify.local${event.path || '/'}${event.rawQuery ? `?${event.rawQuery}` : ''}`
+  const url = new URL(rawUrl, 'https://netlify.local')
+  const path = (event.path || url.pathname).split('?')[0]
     .replace(/^\/.netlify\/functions\/api/, '')
     .replace(/^\/api/, '')
   if (path === '/health') return json(200, { ok: true })
