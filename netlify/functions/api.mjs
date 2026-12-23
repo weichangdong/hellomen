@@ -1,0 +1,51 @@
+import { readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'data')
+const LIBRARIES = ['chuzhong', 'gaozhong', 'cet4', 'cet6', 'kaoyan', 'toefl', 'sat']
+const cache = new Map()
+
+function getLibrary(name) {
+  if (!LIBRARIES.includes(name)) return null
+  if (!cache.has(name)) {
+    const data = JSON.parse(readFileSync(join(DATA_DIR, `${name}.json`), 'utf8'))
+    cache.set(name, data)
+  }
+  return cache.get(name)
+}
+
+function json(statusCode, body) {
+  return {
+    statusCode,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+    body: JSON.stringify(body)
+  }
+}
+
+export async function handler(event) {
+  const url = new URL(event.rawUrl || event.rawQuery || '/', 'https://netlify.local')
+  const path = (event.path || new URL(event.rawUrl || '/', 'https://netlify.local').pathname).split('?')[0]
+    .replace(/^\/.netlify\/functions\/api/, '')
+    .replace(/^\/api/, '')
+  if (path === '/health') return json(200, { ok: true })
+
+  const library = url.searchParams.get('library')
+  const words = getLibrary(library)
+  if (!words) return json(400, { error: 'invalid library' })
+
+  if (path === '/total') return json(200, { total: words.length })
+  if (path === '/word') {
+    const id = Number(url.searchParams.get('id'))
+    if (!Number.isInteger(id) || id < 1) return json(400, { error: 'invalid library or id' })
+    const word = words[id - 1]
+    return word ? json(200, word) : json(404, { error: 'word not found' })
+  }
+  if (path === '/lookup') {
+    const query = (url.searchParams.get('word') || '').trim().toLowerCase()
+    if (!query) return json(400, { error: 'invalid library or word' })
+    const index = words.findIndex(item => item.word.toLowerCase() === query)
+    return index < 0 ? json(200, { found: false }) : json(200, { found: true, id: index + 1, word: query })
+  }
+  return json(404, { error: 'not found' })
+}

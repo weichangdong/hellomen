@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" fill="#ffffff"/>
+  <text x="64" y="66" text-anchor="middle" font-family="'Segoe Script','Brush Script MT','Snell Roundhand',cursive" font-size="38" fill="#3a3a3a">hello</text>
+  <path d="M22 86 C 44 96, 84 96, 106 84" stroke="#f28c28" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>
