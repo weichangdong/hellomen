@@ -11,6 +11,11 @@
   to = "/.netlify/functions/api/:splat"
   status = 200
 
+[[headers]]
+  for = "/vocabulary/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

@@ -13,7 +13,7 @@ export interface Vocabulary {
   sentences: unknown[]
 }
 
-const VALID_LIBRARIES = ['chuzhong', 'gaozhong', 'cet4', 'cet6', 'kaoyan', 'toefl', 'sat']
+const VALID_LIBRARIES = ['chuzhong', 'gaozhong', 'cet4', 'cet6']
 
 async function request<T>(path: string): Promise<T | null> {
   const res = await fetch(path)
@@ -31,7 +31,12 @@ export async function getTotalWords(library: string): Promise<number | null> {
 
 export async function getWordById(library: string, id: number): Promise<Vocabulary | null> {
   if (!VALID_LIBRARIES.includes(library)) return null
-  return request<Vocabulary>(`/api/word?library=${library}&id=${id}`)
+  if (!Number.isInteger(id) || id < 1) return null
+  const chunkSize = 100
+  const chunkId = Math.floor((id - 1) / chunkSize)
+  const offset = (id - 1) % chunkSize
+  const words = await request<Vocabulary[]>(`/vocabulary/${library}/${chunkId}.json`)
+  return words?.[offset] ?? null
 }
 
 export async function lookupWordId(

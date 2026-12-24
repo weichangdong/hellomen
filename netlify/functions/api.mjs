@@ -9,7 +9,7 @@ const DATA_DIR_CANDIDATES = [
   join('/var', 'task', 'netlify', 'data')
 ]
 const DATA_DIR = DATA_DIR_CANDIDATES.find(path => existsSync(path)) || DATA_DIR_CANDIDATES[0]
-const LIBRARIES = ['chuzhong', 'gaozhong', 'cet4', 'cet6', 'kaoyan', 'toefl', 'sat']
+const LIBRARIES = ['chuzhong', 'gaozhong', 'cet4', 'cet6']
 const libraryCache = new Map()
 const indexCache = new Map()
 

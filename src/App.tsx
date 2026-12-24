@@ -415,7 +415,7 @@ const ModeSwitch = styled.div`
 const BACKGROUND_STORAGE_KEY = 'selectedBackground'
 const CONTENT_VISIBILITY_STORAGE_KEY = 'wordCardContentVisible'
 
-const libraryKeys = ['chuzhong', 'gaozhong', 'cet4', 'cet6', 'kaoyan', 'toefl', 'sat']
+const libraryKeys = ['chuzhong', 'gaozhong', 'cet4', 'cet6']
 
 const getRequestedLocation = () => {
   const params = new URLSearchParams(window.location.search)
@@ -520,9 +520,6 @@ function App() {
     gaozhong: '高中',
     cet4: 'CET4',
     cet6: 'CET6',
-    kaoyan: '考研',
-    toefl: '托福',
-    sat: 'SAT'
   }
 
   useEffect(() => {
@@ -836,9 +833,6 @@ function App() {
               <option value="gaozhong">高中</option>
               <option value="cet4">CET4</option>
               <option value="cet6">CET6</option>
-              <option value="kaoyan">考研</option>
-              <option value="toefl">托福</option>
-              <option value="sat">SAT</option>
             </Select>
           </SelectWrapper>
           <DisplayBox textColor={bgIndex === 0 ? '#000' : '#fff'}>

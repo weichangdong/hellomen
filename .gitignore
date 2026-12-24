@@ -25,3 +25,4 @@ dist-ssr
 # 本地词库数据（通过 yarn import-db 生成）
 data/
 netlify/data/
+public/vocabulary/

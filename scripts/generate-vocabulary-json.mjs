@@ -4,11 +4,13 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const outputDir = join(root, 'netlify', 'data')
+const staticOutputDir = join(root, 'public', 'vocabulary')
 const cacheDir = join(root, 'data', 'jsonl')
-const libraries = { chuzhong: '初中', gaozhong: '高中', cet4: '四级', cet6: '六级', kaoyan: '考研', toefl: '托福', sat: 'SAT' }
+const libraries = { chuzhong: '初中', gaozhong: '高中', cet4: '四级', cet6: '六级' }
 const baseUrl = 'https://raw.githubusercontent.com/KyleBing/english-vocabulary/master/full_line_jsonl/sentence/%E6%AD%A3%E5%BA%8F'
 
 mkdirSync(outputDir, { recursive: true })
+mkdirSync(staticOutputDir, { recursive: true })
 mkdirSync(cacheDir, { recursive: true })
 
 for (const [library, name] of Object.entries(libraries)) {
@@ -23,6 +25,12 @@ for (const [library, name] of Object.entries(libraries)) {
     return { word: item.word ?? '', us: item.us ?? null, uk: item.uk ?? null, translations: item.translations ?? [], phrases: item.phrases ?? [], sentences: item.sentences ?? [] }
   })
   writeFileSync(join(outputDir, `${library}.json`), JSON.stringify(words))
+  const libraryStaticDir = join(staticOutputDir, library)
+  mkdirSync(libraryStaticDir, { recursive: true })
+  const chunkSize = 100
+  for (let start = 0; start < words.length; start += chunkSize) {
+    writeFileSync(join(libraryStaticDir, `${Math.floor(start / chunkSize)}.json`), JSON.stringify(words.slice(start, start + chunkSize)))
+  }
   const index = Object.fromEntries(
     words.map((item, position) => [item.word.trim().toLowerCase(), position + 1])
   )
