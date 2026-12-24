@@ -791,7 +791,7 @@ function App() {
             title="点击刷新页面"
             onClick={() => window.location.reload()}
           >
-            Hello Men Hello Word Hello World
+            Hello Word
           </button>
         </Brand>
         <SearchForm onSubmit={handleWordSearch} role="search">
