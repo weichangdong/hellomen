@@ -23,5 +23,9 @@ for (const [library, name] of Object.entries(libraries)) {
     return { word: item.word ?? '', us: item.us ?? null, uk: item.uk ?? null, translations: item.translations ?? [], phrases: item.phrases ?? [], sentences: item.sentences ?? [] }
   })
   writeFileSync(join(outputDir, `${library}.json`), JSON.stringify(words))
+  const index = Object.fromEntries(
+    words.map((item, position) => [item.word.trim().toLowerCase(), position + 1])
+  )
+  writeFileSync(join(outputDir, `${library}-index.json`), JSON.stringify({ total: words.length, ids: index }))
   console.log(`生成 ${library}: ${words.length}`)
 }

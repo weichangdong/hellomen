@@ -10,15 +10,25 @@ const DATA_DIR_CANDIDATES = [
 ]
 const DATA_DIR = DATA_DIR_CANDIDATES.find(path => existsSync(path)) || DATA_DIR_CANDIDATES[0]
 const LIBRARIES = ['chuzhong', 'gaozhong', 'cet4', 'cet6', 'kaoyan', 'toefl', 'sat']
-const cache = new Map()
+const libraryCache = new Map()
+const indexCache = new Map()
 
 function getLibrary(name) {
   if (!LIBRARIES.includes(name)) return null
-  if (!cache.has(name)) {
+  if (!libraryCache.has(name)) {
     const data = JSON.parse(readFileSync(join(DATA_DIR, `${name}.json`), 'utf8'))
-    cache.set(name, data)
+    libraryCache.set(name, data)
   }
-  return cache.get(name)
+  return libraryCache.get(name)
+}
+
+function getIndex(name) {
+  if (!LIBRARIES.includes(name)) return null
+  if (!indexCache.has(name)) {
+    const data = JSON.parse(readFileSync(join(DATA_DIR, `${name}-index.json`), 'utf8'))
+    indexCache.set(name, data)
+  }
+  return indexCache.get(name)
 }
 
 function json(statusCode, body) {
@@ -38,10 +48,13 @@ export async function handler(event) {
   if (path === '/health') return json(200, { ok: true })
 
   const library = url.searchParams.get('library')
-  const words = getLibrary(library)
-  if (!words) return json(400, { error: 'invalid library' })
+  if (!LIBRARIES.includes(library)) return json(400, { error: 'invalid library' })
 
-  if (path === '/total') return json(200, { total: words.length })
+  if (path === '/total') {
+    const index = getIndex(library)
+    return json(200, { total: index.total })
+  }
+  const words = getLibrary(library)
   if (path === '/word') {
     const id = Number(url.searchParams.get('id'))
     if (!Number.isInteger(id) || id < 1) return json(400, { error: 'invalid library or id' })
@@ -51,8 +64,8 @@ export async function handler(event) {
   if (path === '/lookup') {
     const query = (url.searchParams.get('word') || '').trim().toLowerCase()
     if (!query) return json(400, { error: 'invalid library or word' })
-    const index = words.findIndex(item => item.word.toLowerCase() === query)
-    return index < 0 ? json(200, { found: false }) : json(200, { found: true, id: index + 1, word: query })
+    const index = getIndex(library).ids[query]
+    return index === undefined ? json(200, { found: false }) : json(200, { found: true, id: index, word: query })
   }
   return json(404, { error: 'not found' })
 }
