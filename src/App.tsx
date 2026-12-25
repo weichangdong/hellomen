@@ -4,7 +4,7 @@ import { GlobalStyle } from './components/GlobalStyles'
 import { WordCard } from './components/WordCard'
 import { SettingsModal } from './components/SettingsModal'
 import { UnknownWordsModal } from './components/UnknownWordsModal'
-import { getWordById, getTotalWords, lookupWordId } from './utils/db'
+import { getWordById, getTotalWords, lookupWordId, preloadWordChunk } from './utils/db'
 import { themes } from './themes'
 import { usePronunciation } from './hooks/usePronunciation'
 
@@ -600,6 +600,11 @@ function App() {
     }
 
     fetchWord()
+  }, [selectedLibrary, currentIndex])
+
+  useEffect(() => {
+    preloadWordChunk(selectedLibrary, currentIndex + 1)
+    preloadWordChunk(selectedLibrary, currentIndex - 1)
   }, [selectedLibrary, currentIndex])
 
   useEffect(() => {

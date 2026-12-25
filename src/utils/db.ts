@@ -14,6 +14,9 @@ export interface Vocabulary {
 }
 
 const VALID_LIBRARIES = ['chuzhong', 'gaozhong', 'cet4', 'cet6']
+const CHUNK_SIZE = 100
+const chunkCache = new Map<string, Vocabulary[]>()
+const chunkRequests = new Map<string, Promise<Vocabulary[] | null>>()
 
 async function request<T>(path: string): Promise<T | null> {
   const res = await fetch(path)
@@ -32,11 +35,31 @@ export async function getTotalWords(library: string): Promise<number | null> {
 export async function getWordById(library: string, id: number): Promise<Vocabulary | null> {
   if (!VALID_LIBRARIES.includes(library)) return null
   if (!Number.isInteger(id) || id < 1) return null
-  const chunkSize = 100
-  const chunkId = Math.floor((id - 1) / chunkSize)
-  const offset = (id - 1) % chunkSize
-  const words = await request<Vocabulary[]>(`/vocabulary/${library}/${chunkId}.json`)
+  const chunkId = Math.floor((id - 1) / CHUNK_SIZE)
+  const offset = (id - 1) % CHUNK_SIZE
+  const words = await getChunk(library, chunkId)
   return words?.[offset] ?? null
+}
+
+async function getChunk(library: string, chunkId: number): Promise<Vocabulary[] | null> {
+  const key = `${library}:${chunkId}`
+  const cached = chunkCache.get(key)
+  if (cached) return cached
+  const pending = chunkRequests.get(key)
+  if (pending) return pending
+  const requestPromise = request<Vocabulary[]>(`/vocabulary/${library}/${chunkId}.json`)
+    .then(words => {
+      if (words) chunkCache.set(key, words)
+      return words
+    })
+    .finally(() => chunkRequests.delete(key))
+  chunkRequests.set(key, requestPromise)
+  return requestPromise
+}
+
+export function preloadWordChunk(library: string, id: number) {
+  if (!VALID_LIBRARIES.includes(library) || !Number.isInteger(id) || id < 1) return
+  void getChunk(library, Math.floor((id - 1) / CHUNK_SIZE))
 }
 
 export async function lookupWordId(
